@@ -25,5 +25,12 @@
 
 - Nút thắt mình thấy (ghi TRƯỚC khi sửa): p50 của `infer_step` tăng 24.69 → 45.57 ms sau `gpu-preprocess`. Tensor sau preprocess là channels_last (đã kiểm bằng `is_contiguous(memory_format=torch.channels_last)`), trong khi trọng số là fp32.
 - Mình đổi gì, đoán kết quả ra sao: thêm `.contiguous()` để đưa ảnh về NCHW. Đoán p50 giảm về gần 25–30 ms, inference trên 8000 img/s, train tăng nhẹ.
+- Số trước / sau (so với `gpu-preprocess`): inference 5404 → 7551 img/s (4.53× baseline) · p50 45.57 → 31.13 ms · p95 47.19 → 31.90 ms · cold 0.2 s · agreement 1.000. Train 679 → 1057 img/s (1.49× baseline).
+- Vì sao: convolution fp32 trên T4 chạy NCHW nhanh hơn channels_last trong lần đo này, nên cả train và inference cùng tăng. p50 (31 ms) và inference (7551) kém dự đoán một chút (25–30 ms, trên 8000). Điều này cũng cho thấy `gpu-preprocess` không giúp train vì layout channels_last đã ăn mất phần lợi.
+
+## Tag: amp
+
+- Nút thắt mình thấy (ghi TRƯỚC khi sửa): phần còn lại nằm trong tính toán của GPU: `infer_step` 31.13 ms chiếm gần hết 256 / 7551 ≈ 33.9 ms mỗi batch, và model vẫn chạy fp32 trong khi T4 có tensor core cho fp16.
+- Mình đổi gì, đoán kết quả ra sao: autocast fp16 cho train (kèm GradScaler) và inference. Đoán train vượt 1276 img/s (1.8×), inference trên 12000 img/s, agreement vẫn trên 0.98, loss đuôi không quá 2.21.
 - Số trước / sau (điền sau khi bench):
 - Vì sao:
