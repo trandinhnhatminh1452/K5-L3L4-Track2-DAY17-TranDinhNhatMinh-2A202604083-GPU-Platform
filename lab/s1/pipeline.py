@@ -19,8 +19,6 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 import torchvision
-import torchvision.transforms as T
-from PIL import Image
 
 from lab.common import DATA
 
@@ -35,18 +33,28 @@ class ParcelImages(torch.utils.data.Dataset):
     def __init__(self, split: str):
         d = np.load(DATA / "cifar10k.npz")
         self.x, self.y = d[f"x_{split}"], d[f"y_{split}"]
-        self.tf = T.Compose([T.ToTensor(), T.Normalize(MEAN, STD)])
 
     def __len__(self):
         return len(self.y)
 
     def __getitem__(self, i):
-        img = Image.fromarray(self.x[i]).resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)
-        return self.tf(img), int(self.y[i])
+        return torch.from_numpy(self.x[i]), int(self.y[i])   # raw uint8 HWC
+
+
+def preprocess(x):
+    """uint8 NHWC -> normalised NCHW, on whatever device x is on."""
+    x = x.permute(0, 3, 1, 2).float()
+    x = F.interpolate(x, size=IMAGE_SIZE, mode="bilinear", align_corners=False).round()  # PIL rounds to uint8
+    mean = torch.tensor(MEAN, device=x.device).view(1, 3, 1, 1)
+    std = torch.tensor(STD, device=x.device).view(1, 3, 1, 1)
+    return (x / 255 - mean) / std
 
 
 def build_model() -> torch.nn.Module:
-    return torchvision.models.resnet18(num_classes=10)
+    model = torchvision.models.resnet18(num_classes=10)
+    # a hook keeps state_dict keys unchanged for the frozen reference, and covers train, infer and profile
+    model.register_forward_pre_hook(lambda m, a: (preprocess(a[0]),) if a[0].dtype == torch.uint8 else None)
+    return model
 
 
 def make_optimizer(model):
