@@ -18,5 +18,12 @@
 
 - Nút thắt mình thấy (ghi TRƯỚC khi sửa): sau `infer-batch`, khoảng 87.8 / 112.5 ms mỗi batch (78%) nằm ngoài model: PIL resize và normalize từng ảnh trên CPU. Train cũng chờ dữ liệu 6.24 ms mỗi step ở baseline.
 - Mình đổi gì, đoán kết quả ra sao: Dataset trả tensor uint8 32×32; resize bilinear và normalize chạy trên GPU (forward pre-hook của model). Đoán inference vượt 5000 img/s, train tăng lên khoảng 900 img/s, agreement vẫn trên 0.98.
+- Số trước / sau (so với `infer-batch`): inference 2276 → 5404 img/s (3.24× baseline) · p50 24.69 → 45.57 ms · p95 28.86 → 47.19 ms · cold 0.4 → 0.2 s · agreement 0.999. Train 659 → 679 img/s (baseline 709): **không giúp train**.
+- Vì sao: inference nhanh hơn vì không còn PIL từng ảnh trên CPU; cả batch mất 256 / 5404 ≈ 47.4 ms, gần bằng p50. Train không tăng, trái dự đoán 900 img/s; mức chênh 679 so với 709 nằm trong nhiễu đã thấy (cùng code gốc: 709 và 841). Sau đó mình kiểm tra thấy `permute` NHWC → NCHW để lại tensor ở layout channels_last khi model vẫn fp32; đây là nghi vấn cho p50 tăng, được đo ở tag `nchw`.
+
+## Tag: nchw
+
+- Nút thắt mình thấy (ghi TRƯỚC khi sửa): p50 của `infer_step` tăng 24.69 → 45.57 ms sau `gpu-preprocess`. Tensor sau preprocess là channels_last (đã kiểm bằng `is_contiguous(memory_format=torch.channels_last)`), trong khi trọng số là fp32.
+- Mình đổi gì, đoán kết quả ra sao: thêm `.contiguous()` để đưa ảnh về NCHW. Đoán p50 giảm về gần 25–30 ms, inference trên 8000 img/s, train tăng nhẹ.
 - Số trước / sau (điền sau khi bench):
 - Vì sao:

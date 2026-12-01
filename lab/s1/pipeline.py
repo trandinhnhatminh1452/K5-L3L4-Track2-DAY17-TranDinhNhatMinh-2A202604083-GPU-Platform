@@ -43,7 +43,7 @@ class ParcelImages(torch.utils.data.Dataset):
 
 def preprocess(x):
     """uint8 NHWC -> normalised NCHW, on whatever device x is on."""
-    x = x.permute(0, 3, 1, 2).float()
+    x = x.permute(0, 3, 1, 2).contiguous().float()   # permute alone leaves a channels_last layout
     x = F.interpolate(x, size=IMAGE_SIZE, mode="bilinear", align_corners=False).round()  # PIL rounds to uint8
     mean = torch.tensor(MEAN, device=x.device).view(1, 3, 1, 1)
     std = torch.tensor(STD, device=x.device).view(1, 3, 1, 1)
