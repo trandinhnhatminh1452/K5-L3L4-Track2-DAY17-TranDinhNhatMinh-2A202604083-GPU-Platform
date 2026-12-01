@@ -1,0 +1,6 @@
+# Section 2 · write this BEFORE `python run.py s2 matrix`. The run records when this file was saved.
+# Speed-up so với chạy tuần tự. Laptop Windows 11, 20 CPU logic.
+n_workers: 8
+w1_route_cost:   {threads: 0.9, processes: 4.0, async: 1.0, why: "Python thuần giữ GIL nên threads và async không chạy song song được; processes có 8 GIL riêng nhưng mất thời gian spawn trên Windows và chỉ có 16 task."}
+w2_checksum:     {threads: 5.0, processes: 3.5, async: 1.0, why: "sha256 trên khối 1 MB nhả GIL nên threads chạy song song thật; processes cũng song song nhưng tốn thêm chi phí spawn; async chạy hàm đồng bộ trong một event loop nên vẫn tuần tự."}
+w3_remote_call:  {threads: 7.5, processes: 4.5, async: 7.8, why: "Việc chủ yếu là chờ mạng 60 ms nên 8 yêu cầu cùng lúc cho gần 8 lần; async nhẹ nhất; processes bị trừ chi phí khởi động process so với tổng thời gian ngắn."}
