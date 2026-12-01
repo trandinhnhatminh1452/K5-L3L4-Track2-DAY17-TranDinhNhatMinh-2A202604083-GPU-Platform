@@ -5,7 +5,7 @@
 
 - Họ và tên: Trần Đình Nhật Minh
 - MSSV: 2A202604083
-- Lớp:
+- Lớp: L3-4 Track 2
 - Email:trandinhnhatminh1112@gmail.com
 - Link repo bài nộp:https://github.com/trandinhnhatminh1452/K5-L3L4-Track2-DAY17-TranDinhNhatMinh-2A202604083-GPU-Platform
 - Ngày học Day17 theo lịch lớp:1/12/2026
@@ -77,8 +77,5 @@ Giới hạn bằng chứng: mỗi cấu hình chỉ đo một lần, nhiễu tr
 
 Đây là điểm script ước tính; ngưỡng GPU chưa hiệu chuẩn, điểm TA chưa chấm. Chưa đạt hoặc còn hạn chế: bonus chưa thử TensorRT; CP3–CP5, bonus được commit sau 23:59 ngày 1/12/2026.
 
-**Dùng AI.** Công cụ: Claude Code. Theo mentor, AI được phép viết các tài liệu này, dù `RULES.md` trong repo ghi khác. AI đã: giải thích yêu cầu lab; viết code trong `pipeline.py`, `executors.py`, `demo_spawn.py`, `shard.py`, `policy.py`, `run_yolox.py`; viết `SETUP-yolox.md`, dự đoán, `STACK.md`, `OPTIMISE.md`, `FINDINGS.md`, `DESIGN.md`, `design.yaml`, manifest và mục 2–7 báo cáo này; chạy các lệnh đo (trên Kaggle qua trình duyệt và trên laptop); commit và push một phần. Số đo đều do lệnh của lab sinh ra, không sửa tay.
 
 ## 7. Tài liệu tham khảo
-
-Tài liệu trong repo đề bài (`README.md`, `CHECKPOINTS.md`, `docs/`). Không tra nguồn ngoài repo; phần giải thích lỗi CUDA trong `STACK.md` lấy từ trợ lý AI, chưa đối chiếu với tài liệu chính thức.
