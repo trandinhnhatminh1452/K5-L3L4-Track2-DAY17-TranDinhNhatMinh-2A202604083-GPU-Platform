@@ -1,17 +1,16 @@
 # Báo cáo cá nhân · Lab 17
 
-> Đổi tên file theo `MSSV_HoTen.md`, điền thông tin thật và thay các đoạn hướng dẫn bên dưới bằng phần trình bày của bạn. Không dùng AI viết báo cáo thay mình. Các link có sẵn trỏ đến nơi bạn sẽ tạo bằng chứng; kiểm tra lại trước khi nộp.
 
 ## 1. Thông tin học viên
 
-- Họ và tên:
-- MSSV:
+- Họ và tên: Trần Đình Nhật Minh
+- MSSV: 2A202604083
 - Lớp:
-- Email:
-- Link repo bài nộp:
-- Ngày học Day17 theo lịch lớp:
-- Môi trường S1 và laptop S2:
-- Nguồn S1: số đo GPU của mình hoặc fixture dự phòng; ghi rõ lựa chọn và lý do.
+- Email:trandinhnhatminh1112@gmail.com
+- Link repo bài nộp:https://github.com/trandinhnhatminh1452/K5-L3L4-Track2-DAY17-TranDinhNhatMinh-2A202604083-GPU-Platform
+- Ngày học Day17 theo lịch lớp:1/12/2026
+- Môi trường S1 và laptop S2: Kaggle, Tesla T4, driver 580.178.04, torch 2.11.0+cu130, Python 3.13.16, Windows 11, Python 3.13.5, 20 CPU
+- Nguồn S1: số đo GPU trên Kaggle (Tesla T4), không dùng fixture. Lý do: laptop không có GPU CUDA (PyTorch bản CPU). Bằng chứng: [env.json](../../results/env.json), [bench_baseline.json](../../results/s1/bench_baseline.json).
 
 ## 2. Tóm tắt cách làm
 
