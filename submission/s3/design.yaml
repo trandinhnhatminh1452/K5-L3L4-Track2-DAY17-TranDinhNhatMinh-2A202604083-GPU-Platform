@@ -1,0 +1,70 @@
+# Section 3 · LogiX-VN (công ty hư cấu). Lý do cho mọi con số: DESIGN.md
+app:
+  name: "LogiX-VN phân loại ảnh kiện hàng"
+  one_line: "Trạm phân loại của LogiX-VN gửi ảnh kiện hàng để quyết định cửa chia"
+load:
+  peak_rps: 3000          # ảnh/s
+  peak_to_avg: 3
+  slo_p95_ms: 200
+  assumption_why: "Giả định 100 dây chuyền x 5 kiện/s x 6 góc camera = 3000 ảnh/s (100 lần pilot 1 dây chuyền). SLO 200 ms vì kiện phải có quyết định trước khi tới cửa chia."
+tiers:
+  - name: ingest
+    kind: Deployment
+    bound: cpu
+    load_share: 1.0
+    per_replica_rps: 250   # giả định 4 ms CPU mỗi ảnh (giải mã, kiểm tra), chưa đo
+    target_util: 0.6
+    replicas_peak: 20
+    replicas_min: 7
+    latency_s: 0.008
+    in_flight: 24
+    cold_start_s: 20       # giả định
+    scale_signal: queue_depth
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: classifier
+    kind: Deployment
+    bound: gpu
+    load_share: 1.0
+    per_replica_rps: 3900  # S1 baseline: 16 ảnh / 4.10 ms, cận thận trọng cho batch nhỏ
+    target_util: 0.6
+    replicas_peak: 2
+    replicas_min: 2
+    latency_s: 0.04
+    in_flight: 120
+    cold_start_s: 60       # giả định cho một pod mới; S1 chỉ đo 0.23 s trong process đã chạy
+    scale_signal: queue_depth
+    gpu: {type: nvidia-t4, per_replica: 1, sharing: dedicated}
+  - name: routing
+    kind: Deployment
+    bound: io
+    load_share: 0.1666667  # một quyết định mỗi kiện (6 ảnh)
+    per_replica_rps: 266   # 16 lời gọi đồng thời / 60 ms
+    target_util: 0.7
+    replicas_peak: 3
+    replicas_min: 2
+    latency_s: 0.06
+    in_flight: 30
+    cold_start_s: 10       # giả định
+    scale_signal: queue_depth
+    gpu: {type: none, per_replica: 0, sharing: none}
+evidence:
+  from_s1: {X_gpu_img_s: 19284.952716032414, T_cold_s: 0.23220078099996044}
+  from_s2: {queue_policy_p95_wait_s: 0, cpu_policy_p95_wait_s: 162}
+cost:
+  gpu_hour_usd: 0.35               # giả định giá T4, cần đối chiếu nhà cung cấp
+  gpu_hours_per_day_min: 48
+  gpu_hours_per_day_peak: 48
+  usd_per_1k_requests: 0.00029     # gồm cả CPU, xem DESIGN.md mục 8
+failure_modes:
+  - what: "Ống kính bẩn hoặc đổi ánh sáng ở một trạm làm phân loại sai mà server vẫn khỏe"
+    detect: "Confidence trung bình và phân bố lớp theo từng camera lệch so với 7 ngày trước"
+    respond: "Chuyển kiện confidence thấp sang làn thủ công, báo trạm lau camera; không scale thêm"
+  - what: "Xe tải đến dồn lúc đầu ca làm tải tăng vọt nhanh hơn cold start"
+    detect: "Tuổi của ảnh cũ nhất trong hàng đợi trên 100 ms và queue depth tăng"
+    respond: "Scale ingest theo queue depth, nâng sàn replica theo lịch trước đầu ca, quá hạn thì rẽ làn thủ công"
+  - what: "Một pod classifier chết hoặc rollout model mới làm mất nửa năng lực GPU"
+    detect: "Số pod Ready dưới 2, p95 inference tăng"
+    respond: "Pod còn lại chịu 3000/3900 = 77%; PodDisruptionBudget, maxUnavailable 0, readiness chỉ đạt sau khi warm-up"
+  - what: "Hệ thống kho (WMS) chậm làm quyết định chia bị trễ"
+    detect: "p95 của lời gọi WMS và số request đang chờ ở tầng routing"
+    respond: "Timeout, dùng bảng tuyến cache tại chỗ, ghi lại sau với khóa parcel_id để không ghi trùng"

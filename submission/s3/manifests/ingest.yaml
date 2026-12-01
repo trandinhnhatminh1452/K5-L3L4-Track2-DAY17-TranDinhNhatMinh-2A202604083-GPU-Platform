@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: ingest, namespace: logix}
+spec:
+  replicas: 7
+  selector: {matchLabels: {app: ingest}}
+  template:
+    metadata: {labels: {app: ingest}}
+    spec:
+      containers:
+        - name: ingest
+          image: registry.logix.example/parcel-ingest:1.0.0
+          ports: [{containerPort: 8000}]
+          resources:
+            requests: {cpu: "1", memory: 512Mi}
+            limits: {memory: 1Gi}
+          readinessProbe:
+            httpGet: {path: /ready, port: 8000}
+            periodSeconds: 5
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: ingest, namespace: logix}
+spec:
+  scaleTargetRef: {name: ingest}
+  minReplicaCount: 7
+  maxReplicaCount: 20
+  pollingInterval: 5
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown: {stabilizationWindowSeconds: 120}
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus.monitoring:9090
+        query: sum(ingest_queue_depth)
+        threshold: "30"
