@@ -32,5 +32,12 @@
 
 - Nút thắt mình thấy (ghi TRƯỚC khi sửa): phần còn lại nằm trong tính toán của GPU: `infer_step` 31.13 ms chiếm gần hết 256 / 7551 ≈ 33.9 ms mỗi batch, và model vẫn chạy fp32 trong khi T4 có tensor core cho fp16.
 - Mình đổi gì, đoán kết quả ra sao: autocast fp16 cho train (kèm GradScaler) và inference. Đoán train vượt 1276 img/s (1.8×), inference trên 12000 img/s, agreement vẫn trên 0.98, loss đuôi không quá 2.21.
+- Số trước / sau (so với `nchw`): inference 7551 → 18506 img/s (11.10× baseline) · p50 31.13 → 10.78 ms · p95 31.90 → 12.00 ms · cold 0.2 → 0.3 s · agreement 1.000 → 0.996. Train 1057 → 1006 img/s (1.42× baseline): **không giúp train**.
+- Vì sao: inference batch 256 đủ lớn để thời gian tính chiếm chính, nên fp16 trên tensor core của T4 giảm p50 gần 3 lần. Train không nhanh hơn (chênh 5%, trong nhiễu): mỗi step chỉ 16 ảnh, mất khoảng 16 / 1006 ≈ 15.9 ms. Giả thuyết là phần chi phí cố định mỗi step (Python, DataLoader, `loss.item()` và GradScaler bắt CPU chờ GPU) lấn át phần tính toán được tăng tốc; mình chưa profile riêng để xác nhận. Vẫn giữ AMP vì lợi ích inference lớn.
+
+## Tag: train-batch
+
+- Nút thắt mình thấy (ghi TRƯỚC khi sửa): train 1006 img/s với batch 16, AMP không làm nhanh hơn, nên GPU nhiều khả năng không được cấp đủ việc mỗi step.
+- Mình đổi gì, đoán kết quả ra sao: chỉ đổi `BATCH_SIZE` 16 → 64, giữ nguyên lr. Đoán train vượt 1276 img/s (1.8×). Rủi ro: một epoch còn 157 step thay vì 625 nên loss đuôi có thể cao hơn; phải không quá 1.15 × 1.923 = 2.21.
 - Số trước / sau (điền sau khi bench):
 - Vì sao:
