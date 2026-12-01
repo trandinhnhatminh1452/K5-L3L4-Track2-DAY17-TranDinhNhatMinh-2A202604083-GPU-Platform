@@ -1,0 +1,162 @@
+{
+ "yolox_tag": "0.3.0",
+ "weights_release": "0.1.1rc0",
+ "weights_sha256": "9de513de589ac98bb92d3bca53b5af7b9acfa9b0bacb831f7999d0f7afaee8f0",
+ "python": "3.13.16",
+ "torch": "2.11.0+cu130",
+ "cuda": "13.0",
+ "opencv": "4.14.0",
+ "gpu": "Tesla T4",
+ "test_size": [
+  416,
+  416
+ ],
+ "time": 1796148628.212312,
+ "runs": {
+  "baseline": {
+   "batch": 1,
+   "fp16": false,
+   "channels_last": false,
+   "preprocess_ms": 5.944107000004806,
+   "transfer_ms": 0.6627189999903749,
+   "model_ms": 9.618802499971935,
+   "nms_ms": 0.9014400000069145,
+   "total_ms": 17.180430500047805,
+   "img_s": 58.205759162857845,
+   "detections": [
+    [
+     "bicycle",
+     0.887
+    ],
+    [
+     "car",
+     0.699
+    ],
+    [
+     "cat",
+     0.555
+    ],
+    [
+     "dog",
+     0.542
+    ],
+    [
+     "truck",
+     0.513
+    ]
+   ]
+  },
+  "batch16": {
+   "batch": 16,
+   "fp16": false,
+   "channels_last": false,
+   "preprocess_ms": 99.14784800002963,
+   "transfer_ms": 6.789562499989188,
+   "model_ms": 43.05284899999151,
+   "nms_ms": 10.403833999930612,
+   "total_ms": 160.75030200005358,
+   "img_s": 99.53325002148155,
+   "detections": [
+    [
+     "bicycle",
+     0.887
+    ],
+    [
+     "car",
+     0.699
+    ],
+    [
+     "cat",
+     0.555
+    ],
+    [
+     "dog",
+     0.542
+    ],
+    [
+     "truck",
+     0.513
+    ]
+   ]
+  },
+  "batch16-fp16": {
+   "batch": 16,
+   "fp16": true,
+   "channels_last": false,
+   "preprocess_ms": 123.02267949996804,
+   "transfer_ms": 9.02626900000314,
+   "model_ms": 44.299831499984066,
+   "nms_ms": 10.822569500021473,
+   "total_ms": 187.0489100000441,
+   "img_s": 85.53912449955591,
+   "detections": [
+    [
+     "bicycle",
+     0.888
+    ],
+    [
+     "car",
+     0.697
+    ],
+    [
+     "cat",
+     0.553
+    ],
+    [
+     "dog",
+     0.54
+    ],
+    [
+     "truck",
+     0.515
+    ]
+   ]
+  },
+  "batch16-fp16-cl": {
+   "batch": 16,
+   "fp16": true,
+   "channels_last": true,
+   "preprocess_ms": 95.24709549998533,
+   "transfer_ms": 7.22566100006361,
+   "model_ms": 30.32463399995322,
+   "nms_ms": 11.02321100000836,
+   "total_ms": 144.57454099999723,
+   "img_s": 110.66955419211953,
+   "detections": [
+    [
+     "bicycle",
+     0.888
+    ],
+    [
+     "car",
+     0.697
+    ],
+    [
+     "cat",
+     0.553
+    ],
+    [
+     "dog",
+     0.54
+    ],
+    [
+     "truck",
+     0.514
+    ]
+   ]
+  }
+ },
+ "onnx_export": {
+  "onnx": "1.23.2",
+  "onnxruntime": "1.32.0",
+  "providers": [
+   "CUDAExecutionProvider",
+   "CPUExecutionProvider"
+  ],
+  "size_mb": 20.360953,
+  "max_abs_diff": 0.0029449462890625,
+  "mean_abs_diff": 2.312299557161168e-06,
+  "ort_ms": 6.810475000008864,
+  "torch_ms": 9.98476950002214
+ }
+}

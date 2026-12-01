@@ -29,6 +29,7 @@ SIZE = exp.test_size  # (416, 416)
 
 
 def build():
+    exp.model = None  # get_model() caches the module, so a previous half() would stick
     model = exp.get_model()
     model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True)["model"])
     return model.to(DEVICE).eval()

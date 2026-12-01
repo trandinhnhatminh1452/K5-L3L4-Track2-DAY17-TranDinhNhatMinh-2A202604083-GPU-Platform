@@ -14,7 +14,7 @@
 
 ## 2. Tóm tắt cách làm
 
-Đo baseline và profile pipeline ResNet-18 trên T4, sửa từng nút thắt và đo lại. Sau đó đo ba cách chạy song song trên laptop, sửa lỗi chia dữ liệu, viết policy scale theo hàng đợi, rồi dùng các số đó để thiết kế scale cho ứng dụng phân loại ảnh kiện hàng. Đã làm CP1–CP5. Không làm bonus.
+Đo baseline và profile pipeline ResNet-18 trên T4, sửa từng nút thắt và đo lại. Sau đó đo ba cách chạy song song trên laptop, sửa lỗi chia dữ liệu, viết policy scale theo hàng đợi, rồi dùng các số đó để thiết kế scale cho ứng dụng phân loại ảnh kiện hàng. Đã làm CP1–CP5 và bonus YOLOX.
 
 Giới hạn bằng chứng: mỗi cấu hình chỉ đo một lần, nhiễu train có thể đến khoảng 19%; autoscale chỉ chạy mô phỏng (không `--live`); tải, giá và tốc độ tầng CPU trong S3 là giả định.
 
@@ -45,6 +45,10 @@ Giới hạn bằng chứng: mỗi cấu hình chỉ đo một lần, nhiễu tr
 
 Ứng dụng: phân loại ảnh kiện hàng LogiX-VN. [design.yaml](../../submission/s3/design.yaml) · [DESIGN.md](../../submission/s3/DESIGN.md) (tám câu hỏi theo mục 1–8) · [classifier.yaml](../../submission/s3/manifests/classifier.yaml) · [ingest.yaml](../../submission/s3/manifests/ingest.yaml) · [kueue.yaml](../../submission/s3/manifests/kueue.yaml)
 
+### Bonus — YOLOX-tiny
+
+[SETUP-yolox.md](../../submission/yolox/SETUP-yolox.md) · [run_yolox.py](../../submission/yolox/run_yolox.py) · [yolox_results.json](../../submission/yolox/yolox_results.json). Baseline 58.2 img/s, tốt nhất 110.7 img/s (batch 16, fp16, channels_last); export ONNX Runtime GPU 6.81 ms so với PyTorch 9.98 ms, lệch output tối đa 0.0029.
+
 ## 4. Quyết định kỹ thuật
 
 - **Giữ NCHW khi chạy fp32** (`7d97acd`): sau `permute` tensor ở channels_last; thêm `.contiguous()` đưa inference từ 5404 lên 7551 img/s.
@@ -71,9 +75,9 @@ Giới hạn bằng chứng: mỗi cấu hình chỉ đo một lần, nhiễu tr
 | CP3, CP4 | Phần script S2 đạt 30/30 (ước tính) |
 | CP5 | `s3 check` 22/22 |
 
-Đây là điểm script ước tính; ngưỡng GPU chưa hiệu chuẩn, điểm TA chưa chấm. Chưa đạt hoặc còn hạn chế: không làm bonus; CP3–CP5 được commit sau 23:59 ngày 1/12/2026.
+Đây là điểm script ước tính; ngưỡng GPU chưa hiệu chuẩn, điểm TA chưa chấm. Chưa đạt hoặc còn hạn chế: bonus chưa thử TensorRT; CP3–CP5, bonus được commit sau 23:59 ngày 1/12/2026.
 
-**Dùng AI.** Công cụ: Claude Code. Theo mentor, AI được phép viết các tài liệu này, dù `RULES.md` trong repo ghi khác. AI đã: giải thích yêu cầu lab; viết code trong `pipeline.py`, `executors.py`, `demo_spawn.py`, `shard.py`, `policy.py`; viết dự đoán, `STACK.md`, `OPTIMISE.md`, `FINDINGS.md`, `DESIGN.md`, `design.yaml`, manifest và mục 2–7 báo cáo này; chạy các lệnh đo (trên Kaggle qua trình duyệt và trên laptop); commit và push một phần. Số đo đều do lệnh của lab sinh ra, không sửa tay.
+**Dùng AI.** Công cụ: Claude Code. Theo mentor, AI được phép viết các tài liệu này, dù `RULES.md` trong repo ghi khác. AI đã: giải thích yêu cầu lab; viết code trong `pipeline.py`, `executors.py`, `demo_spawn.py`, `shard.py`, `policy.py`, `run_yolox.py`; viết `SETUP-yolox.md`, dự đoán, `STACK.md`, `OPTIMISE.md`, `FINDINGS.md`, `DESIGN.md`, `design.yaml`, manifest và mục 2–7 báo cáo này; chạy các lệnh đo (trên Kaggle qua trình duyệt và trên laptop); commit và push một phần. Số đo đều do lệnh của lab sinh ra, không sửa tay.
 
 ## 7. Tài liệu tham khảo
 
