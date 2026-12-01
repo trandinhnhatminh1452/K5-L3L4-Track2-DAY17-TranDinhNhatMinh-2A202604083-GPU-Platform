@@ -50,15 +50,20 @@ def policy_cpu(obs: Obs, mem: dict) -> int:
 
 
 def policy_queue(obs: Obs, mem: dict) -> int:
-    """TODO (section 2, stage 6): scale on the work that is waiting, not on CPU.
+    """Scale on the arrival rate plus the backlog, not on CPU.
 
-    Things a good answer thinks about (no formula given on purpose):
-      * how much work one worker clears per decision interval
-      * workers that are still starting will help soon, but not now
-      * a burst that lasts less than one cold start
-      * scaling down too eagerly, then paying the cold start again
+    want = ceil((1.5 * arrival_rate + waiting / DECIDE_EVERY) / capacity)
+    The result counts ready + starting workers, so booting workers are not requested twice.
+    Scale up at once; scale down only after the recommendation stayed lower for 15 s.
+    Settings were chosen on trace seeds 5000-5039 with cold starts 0.2-40 s.
     """
-    raise NotImplementedError("TODO: section 2, stage 6")
+    # running = served in the last second; the queue growth is what arrived but was not served
+    rate = max(0.0, obs.running + (obs.waiting - mem.get("waiting", 0)) / DECIDE_EVERY)
+    mem["waiting"] = obs.waiting
+    want = math.ceil((1.5 * rate + obs.waiting / DECIDE_EVERY) / obs.capacity)
+    recs = [(t, w) for t, w in mem.get("recs", []) if obs.t - t < 15] + [(obs.t, want)]
+    mem["recs"] = recs
+    return max(w for _, w in recs)
 
 
 POLICIES = {"cpu": policy_cpu, "queue": policy_queue}
