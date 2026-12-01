@@ -39,5 +39,9 @@
 
 - Nút thắt mình thấy (ghi TRƯỚC khi sửa): train 1006 img/s với batch 16, AMP không làm nhanh hơn, nên GPU nhiều khả năng không được cấp đủ việc mỗi step.
 - Mình đổi gì, đoán kết quả ra sao: chỉ đổi `BATCH_SIZE` 16 → 64, giữ nguyên lr. Đoán train vượt 1276 img/s (1.8×). Rủi ro: một epoch còn 157 step thay vì 625 nên loss đuôi có thể cao hơn; phải không quá 1.15 × 1.923 = 2.21.
-- Số trước / sau (điền sau khi bench):
-- Vì sao:
+- Số trước / sau (so với `amp`): train 1006 → 2979 img/s (4.20× baseline) · epoch 9.9 → 3.4 s · loss đuôi 1.855 → 1.676 (giới hạn 2.21). Inference 19285 img/s (11.57× baseline) · p50 10.92 ms · p95 11.80 ms · cold 0.2 s · agreement 0.999.
+- Vì sao: mỗi step có 64 ảnh thay vì 16 nên chi phí cố định mỗi step được chia cho nhiều ảnh hơn và GPU được cấp đủ việc. Loss đuôi không xấu đi. Inference không đổi code, chênh so với `amp` là nhiễu.
+
+## Kết luận
+
+Chọn tag `train-batch` để export. Hai thay đổi không giúp train: `gpu-preprocess` (679 so với 709 img/s) và `amp` (1006 so với 1057 img/s). `change-me` là lần chạy lại code gốc (cùng `pipeline_sha` với baseline), không phải một lượt tối ưu; nó cho thấy nhiễu train có thể đến khoảng 19%.
